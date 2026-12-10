@@ -1,28 +1,34 @@
 """
-Micromechanics for non-circular glass fibers — analytical/semi-analytical core.
+noncircular_fiber_micromechanics: geometry and simple estimates for continuous
+fibres of non-circular cross-section.
 
-This file is the *first scaffold* for the planned paper. It contains:
-  1. FiberGeometry  : generalized cross-section via Fourier descriptors,
-                       + derived metrics (area A, perimeter P, shape factor S,
-                       equivalent ellipse semi-axes (a_eq, b_eq), aspect ratio AR).
-  2. halpin_tsai    : generic Halpin–Tsai equation.
-  3. zeta_*         : shape-factor functions (longitudinal & transverse) that
-                       turn FiberGeometry into the geometry input of Halpin–Tsai.
-  4. SHAPE_PRESETS  : named recipes (circle, ellipse, ribbon, kidney, trilobal,
-                       tetralobal, gear) — all expressible as Fourier coefficients.
+Contents
+  1. FiberGeometry : cross-section r(θ) = R0 [1 + Σ a_k cos(kθ + φ_k)] at constant
+                     area; perimeter P, shape factor S = P/(2√(πA)), equivalent
+                     ellipse (equal area, equal ratio of principal second moments of
+                     area), aspect ratio AR, principal angle, convexity flag.
+                     Constructors: exact ellipse, stadium, rounded rectangle, and
+                     from_boundary for any contour that is star-shaped about its centroid.
+  2. halpin_tsai, xi_transverse, xi_longitudinal, rule_of_mixtures.
+  3. Kelly–Tyson critical length with perimeter correction (uniform interfacial
+     shear strength assumed along the whole perimeter).
+  4. SHAPE_PRESETS : Fourier recipes. All non-circular presets are concave
+                     (peanut, dog-bone, kidney, lobed shapes); use
+                     FiberGeometry.ellipse() for a true ellipse.
 
-Designed to be extended later with:
-  - mori_tanaka.py : Eshelby tensor, elliptic-cylinder closed form (Mura 1987, Sec. 11).
-                     No Rodin integral: non-elliptical shapes enter via the
-                     equivalent ellipse (area + principal-moment ratio).
-  - shear_lag.py   : Kelly–Tyson critical length using perimeter/area ratio
-  - sweeps.py      : parameter sweep driver + heatmap plotting
+Limitations
+  - Stiffness estimates (Halpin–Tsai here, Mori–Tanaka in mori_tanaka.py) see the
+    cross-section only through the equivalent ellipse. Every n-fold symmetric section
+    with n ≥ 3 has AR = 1 and therefore returns circular-fibre stiffness; its shape
+    enters only through S (Kelly–Tyson).
+  - Contours that are not star-shaped about their centroid (e.g. C-shapes) cannot be
+    represented.
 
-References (for the paper, not needed at runtime):
-  - Halpin & Kardos, Polym. Eng. Sci. 16 (1976) 344  — Halpin–Tsai shape factor
-  - Tucker & Liang, Compos. Sci. Technol. 59 (1999) 655  — short-fiber zeta
-  - Thomason, Compos. Part A 169 (2023) 107503  — flat glass fibres, P/A transfer
-  - Mura, Micromechanics of Defects in Solids, 2nd ed. (1987) — Eshelby
+References
+  - Halpin & Kardos, Polym. Eng. Sci. 16 (1976) 344-352 (shape factor xi = 2a/b)
+  - Kelly & Tyson, J. Mech. Phys. Solids 13 (1965) 329-350
+  - Thomason, Compos. Part A 169 (2023) 107503 (flat glass fibres)
+  - Mura, Micromechanics of Defects in Solids, 2nd ed. (1987)
 """
 
 from __future__ import annotations
@@ -42,7 +48,8 @@ import numpy as np
 #
 # Physical meaning of the harmonics:
 #   k=1  eccentric shift  (only sensible combined with k=2 → kidney-bean)
-#   k=2  ellipse / ribbon
+#   k=2  elongation (single harmonic: concave peanut/dog-bone for a_2 > 0.2;
+#        exact ellipses need all even harmonics, see FiberGeometry.ellipse)
 #   k=3  trilobal
 #   k=4  tetralobal
 #   k≥5  multi-lobed, gear-like
@@ -160,6 +167,14 @@ class FiberGeometry:
         e.g. stadium or rounded rectangle, converge algebraically, not spectrally)."""
         x, y = np.asarray(x, float), np.asarray(y, float)
         x, y = x - x.mean(), y - y.mean()
+        # star-shaped about the centroid <=> the polar angle runs monotonically
+        # once around along the contour (points must be given in contour order)
+        dphi = np.diff(np.unwrap(np.arctan2(np.r_[y, y[:1]], np.r_[x, x[:1]])))
+        dphi = dphi[np.abs(dphi) > 1e-12]                    # ignore repeated points
+        if not (np.all(dphi > 0) or np.all(dphi < 0)) or abs(abs(dphi.sum()) - 2*np.pi) > 1e-6:
+            raise ValueError("Contour is not star-shaped about its centroid "
+                             "(or points are not in contour order); it cannot be "
+                             "represented by r(θ).")
         th_b = np.mod(np.arctan2(y, x), 2*np.pi); r_b = np.hypot(x, y)
         o = np.argsort(th_b); th_b, r_b = th_b[o], r_b[o]
         th = np.linspace(0.0, 2.0*np.pi, 2*n_theta, endpoint=False)
@@ -216,33 +231,33 @@ class FiberGeometry:
 # 2) Halpin–Tsai (generic) + shape-factor functions
 # =====================================================================
 #
-#     E_c = E_m · (1 + ζ η V_f) / (1 - η V_f),
-#     η   = (E_f/E_m - 1) / (E_f/E_m + ζ)
+#     E_c = E_m · (1 + ξ η V_f) / (1 - η V_f),
+#     η   = (E_f/E_m - 1) / (E_f/E_m + ξ)
 #
 # Longitudinal (short fiber):
-#     ζ_L = 2 · L_f / d_eq                     (Halpin–Tsai short-fiber form)
+#     ξ_L = 2 · L_f / d_eq                     (Halpin–Tsai short-fiber form)
 #
-# Transverse (Halpin & Kardos 1976: ζ = 2a/b, a = dimension in load direction):
-#     – circle                   : ζ_T = 2       (the textbook value)
-#     – load ∥ a_eq (wide face)  : ζ_T = 2·AR    → stiff direction
-#     – load ∥ b_eq (⊥ wide face): ζ_T = 2/AR    → compliant direction
+# Transverse (Halpin & Kardos 1976: ξ = 2a/b, a = dimension in load direction):
+#     – circle                   : ξ_T = 2       (the textbook value)
+#     – load ∥ a_eq (wide face)  : ξ_T = 2·AR    → stiff direction
+#     – load ∥ b_eq (⊥ wide face): ξ_T = 2/AR    → compliant direction
 #     Direction cross-checked against Mori–Tanaka (tests/test_module0.py).
 # =====================================================================
 
-def halpin_tsai(E_f: float, E_m: float, V_f: float, zeta: float) -> float:
+def halpin_tsai(E_f: float, E_m: float, V_f: float, xi: float) -> float:
     if not 0.0 <= V_f < 1.0:
         raise ValueError("V_f must lie in [0, 1).")
     ratio = E_f / E_m
-    eta = (ratio - 1.0) / (ratio + zeta)
-    return E_m * (1.0 + zeta * eta * V_f) / (1.0 - eta * V_f)
+    eta = (ratio - 1.0) / (ratio + xi)
+    return E_m * (1.0 + xi * eta * V_f) / (1.0 - eta * V_f)
 
 
-def zeta_longitudinal(L_f: float, geom: FiberGeometry) -> float:
+def xi_longitudinal(L_f: float, geom: FiberGeometry) -> float:
     return 2.0 * L_f / geom.d_eq
 
 
-def zeta_transverse(geom: FiberGeometry, loading: str = "major") -> float:
-    """ζ_T from the equivalent ellipse's principal aspect ratio.
+def xi_transverse(geom: FiberGeometry, loading: str = "major") -> float:
+    """ξ_T from the equivalent ellipse's principal aspect ratio.
 
     loading = 'major' → stress parallel to a_eq (stiff direction)
     loading = 'minor' → stress parallel to b_eq (compliant direction)
@@ -264,25 +279,50 @@ def transverse_moduli(E_f: float, E_m: float, V_f: float,
                       geom: FiberGeometry) -> Tuple[float, float]:
     """Return (E_T_stiff, E_T_compliant) for the two principal in-plane
     transverse directions of the cross-section."""
-    z_s = zeta_transverse(geom, "major")
-    z_c = zeta_transverse(geom, "minor")
-    return (halpin_tsai(E_f, E_m, V_f, z_s),
-            halpin_tsai(E_f, E_m, V_f, z_c))
+    x_s = xi_transverse(geom, "major")
+    x_c = xi_transverse(geom, "minor")
+    return (halpin_tsai(E_f, E_m, V_f, x_s),
+            halpin_tsai(E_f, E_m, V_f, x_c))
+
 
 
 # =====================================================================
-# 3) Named shape presets
+# 3) Kelly–Tyson critical length
+# =====================================================================
+#   circle:        L_c = σ_f d / (2τ)
+#   any section:   L_c = 2 σ_f A / (τ P)  =  L_c(equal-area circle) / S
+# Assumes a uniform interfacial shear strength τ along the whole perimeter,
+# which is questionable for flat or concave sections (stress concentrations at
+# corners and waists are ignored).
+
+def critical_length_circle(sigma_f: float, d: float, tau: float) -> float:
+    """Kelly–Tyson critical length of a circular fibre of diameter d."""
+    return sigma_f*d/(2.0*tau)
+
+
+def critical_length(sigma_f: float, tau: float, geom: "FiberGeometry") -> float:
+    """Kelly–Tyson critical length 2 σ_f A / (τ P) of an arbitrary section
+    (in the length unit of the geometry)."""
+    return 2.0*sigma_f*geom.A_target/(tau*geom.P)
+
+
+def critical_length_ratio(geom: "FiberGeometry") -> float:
+    """L_c(section) / L_c(equal-area circle) = 1/S."""
+    return 1.0/geom.shape_factor
+
+# =====================================================================
+# 4) Named shape presets
 # =====================================================================
 
 SHAPE_PRESETS: Dict[str, Dict[int, Tuple[float, float]]] = {
-    "circle":     {},
-    "ellipse":    {2: (0.30, 0.0)},
-    "ribbon":     {2: (0.55, 0.0)},
-    "kidney":     {1: (0.20, 0.0), 2: (0.25, np.pi)},
-    "trilobal":   {3: (0.25, 0.0)},
-    "tetralobal": {4: (0.20, 0.0)},
-    "gear_6":     {6: (0.12, 0.0)},
-    "gear_8":     {8: (0.10, 0.0)},
+    "circle":        {},
+    "k2_peanut":     {2: (0.30, 0.0)},      # concave waist; NOT an ellipse
+    "k2_dogbone":    {2: (0.55, 0.0)},      # strongly concave
+    "kidney":        {1: (0.20, 0.0), 2: (0.25, np.pi)},
+    "trilobal":      {3: (0.25, 0.0)},      # AR = 1 -> circular stiffness
+    "tetralobal":    {4: (0.20, 0.0)},      # AR = 1
+    "gear_6":        {6: (0.12, 0.0)},      # AR = 1
+    "gear_8":        {8: (0.10, 0.0)},      # AR = 1
 }
 
 
@@ -292,7 +332,7 @@ SHAPE_PRESETS: Dict[str, Dict[int, Tuple[float, float]]] = {
 if __name__ == "__main__":
     E_m = 3.0         # epoxy matrix, GPa
     E_f_E  = 73.0     # E-glass, GPa
-    E_f_HM = 100.0    # HM-GF (your MAS system), GPa
+    E_f_HM = 100.0    # high-modulus glass fibre, GPa
     V_f = 0.55
 
     print(f"{'shape':<12} {'S':>6} {'AR':>6} {'d_eq':>6} "

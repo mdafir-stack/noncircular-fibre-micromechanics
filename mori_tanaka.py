@@ -63,7 +63,10 @@ def engineering_constants(C: np.ndarray) -> dict:
 
 
 def mori_tanaka_geom(E_f, nu_f, E_m, nu_m, V_f, geom) -> dict:
-    """Convenience: use a FiberGeometry's equivalent ellipse."""
+    """Aligned Mori–Tanaka for a FiberGeometry via its equivalent ellipse.
+    The result is expressed in the principal frame of the section: x1 ∥ a_eq
+    (major axis), x2 ∥ b_eq, x3 = fibre axis. geom.principal_angle is NOT applied;
+    rotate the result with _rot_mandel if the global frame differs."""
     return engineering_constants(mori_tanaka(E_f, nu_f, E_m, nu_m, V_f, geom.a_eq, geom.b_eq))
 
 

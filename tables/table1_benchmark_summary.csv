@@ -1,14 +1,20 @@
-case,source,quantity,MT,HT
-"Circle, random RVE, Vf 0.25-0.40",Zenodo D1 (n=8993),E_T abs.,-8.3 ± 2.7 %,+17.4 ± 3.7 %
-"Circle, random RVE, Vf 0.40-0.55",Zenodo D1 (n=9104),E_T abs.,-16.0 ± 4.5 %,+16.7 ± 4.3 %
-"Circle, random RVE, Vf 0.55-0.75",Zenodo D1 (n=11903),E_T abs.,-25.6 ± 6.3 %,+9.8 ± 3.9 %
-"Circle, random RVE, Vf 0.40-0.55",Zenodo D1,G_23 abs.,-15.4 ± 4.8 %,n/a
-"Ellipse aligned, AR 1.5, load ∥ a",Nakka 2023 Fig.10,ΔE_T/E_T(circle),-1.7 pp,+13.1 pp
-"Ellipse aligned, AR 1.5, load ⊥ a",Nakka 2023 Fig.10,ΔE_T/E_T(circle),+1.7 pp,-9.7 pp
-"Ellipse aligned, AR 1.1-1.5",Nakka 2023 Fig.10,ΔG_ax/G_ax(circle),max 0.2 pp,n/a
-"Ellipse random, AR 1-4",Nakka 2023 suppl.,E_T/E_T(circle),max 11.9 pp; AR≥2.5: max 11.1 pp,n/a
-"Ellipse random, AR 1-4",Nakka 2023 suppl.,G_ax/G_ax(circle),max 13.4 pp; AR≥2.5: max 9.6 pp,n/a
-"Ellipse random, all AR",Nakka 2023 suppl.,E_T abs.,-23.9 to -14.0 %,n/a
-"Rounded rect. random, AR 1-4",Nakka 2023 suppl.,E_T/E_T(circle),max 5.4 pp; AR≥2.5: max 3.2 pp,n/a
-"Rounded rect. random, AR 1-4",Nakka 2023 suppl.,G_ax/G_ax(circle),max 9.6 pp; AR≥2.5: max 4.9 pp,n/a
-"Rounded rect. random, all AR",Nakka 2023 suppl.,E_T abs.,-26.1 to -19.6 %,n/a
+Benchmark case,FE source (n),Quantity,Mori–Tanaka,GSC,Halpin–Tsai
+"Circle, random RVE, V_f 0.10 to 0.25","[nakkaSR,zenodo] (3,000)","E_T, absolute",−3.3 ± 1.5 %,−3.0 ± 1.4 %,+11.5 ± 3.8 %
+"Circle, random RVE, V_f 0.25 to 0.40","[nakkaSR,zenodo] (10,469)","E_T, absolute",−8.4 ± 2.8 %,−7.1 ± 2.5 %,+17.7 ± 3.8 %
+"Circle, random RVE, V_f 0.40 to 0.55","[nakkaSR,zenodo] (10,612)","E_T, absolute",−16.5 ± 4.7 %,−13.6 ± 4.2 %,+16.8 ± 4.4 %
+"Circle, random RVE, V_f 0.55 to 0.75","[nakkaSR,zenodo] (13,919)","E_T, absolute",−26.7 ± 6.7 %,−22.2 ± 5.9 %,+9.4 ± 4.3 %
+"Circle, random RVE, V_f 0.40 to 0.55","[nakkaSR,zenodo] (10,612)","G_23, absolute",−16.0 ± 5.0 %,−11.5 ± 4.3 %,n/a
+"Circle, boron/epoxy, V_f 0.50",[nakkaCS] (10 RVEs),"E_T, absolute",−23.9 %,−17.3 %,+3.1 %
+"Aligned ellipse, AR 1.5, load ∥ major axis",[nakkaCS] Fig. 10,E_T / E_T(circle),−1.7 pp,n/a,+13.1 pp
+"Aligned ellipse, AR 1.5, load ⊥ major axis",[nakkaCS] Fig. 10,E_T / E_T(circle),+1.7 pp,n/a,−9.7 pp
+"Aligned ellipse, AR 1.1 to 1.5",[nakkaCS] Fig. 10,G_ax / G_ax(circle),≤ 0.2 pp (reading ± 0.3 pp),n/a,n/a
+"Random ellipses, AR 1 to 4",[nakkaCS] suppl. (20 × 10),E_T / E_T(circle),≤ 11.9 pp; sign wrong 16/20,n/a,n/a
+"Random ellipses, AR 1 to 4",[nakkaCS] suppl. (20 × 10),G_ax / G_ax(circle),≤ 13.4 pp; sign wrong 9/20,n/a,n/a
+"Random ellipses, AR 2.5 to 4",[nakkaCS] suppl. (10 × 10),E_T / E_T(circle),≤ 11.1 pp; sign wrong 6/10,n/a,n/a
+"Random ellipses, AR 2.5 to 4",[nakkaCS] suppl. (10 × 10),G_ax / G_ax(circle),≤ 9.6 pp; sign wrong 0/10,n/a,n/a
+"Random rounded rectangles, AR 1 to 4",[nakkaCS] suppl. (20 × 10),E_T / E_T(circle),≤ 5.4 pp; sign wrong 6/20,n/a,n/a
+"Random rounded rectangles, AR 1 to 4",[nakkaCS] suppl. (20 × 10),G_ax / G_ax(circle),≤ 9.6 pp; sign wrong 6/20,n/a,n/a
+"Random rounded rectangles, AR 2.5 to 4",[nakkaCS] suppl. (10 × 10),E_T / E_T(circle),≤ 3.2 pp; sign wrong 0/10,n/a,n/a
+"Random rounded rectangles, AR 2.5 to 4",[nakkaCS] suppl. (10 × 10),G_ax / G_ax(circle),≤ 4.9 pp; sign wrong 0/10,n/a,n/a
+"Rounded rectangle vs ellipse at equal AR, AR 1 to 3.9",[nakkaCS] suppl.,E_T ratio (FE: 0.96 to 1.13),1.00 (mapping),n/a,n/a
+"Random rounded triangles, S 1.00 to 1.24",[nakkaCS] suppl. (21 × 10),E_T / E_T(circle) (FE: 0.92 to 1.05),1.00 (AR = 1),n/a,n/a

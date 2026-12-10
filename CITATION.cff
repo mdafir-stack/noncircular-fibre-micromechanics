@@ -1,15 +1,15 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "noncircular-fibre-micromechanics: analytical micromechanics of non-circular fibres"
-abstract: "Open-source Python toolkit for analytical micromechanics of non-circular fibres: Fourier cross-section geometry, equivalent ellipse, shape factor, Halpin–Tsai, Mori–Tanaka with the Eshelby tensor of the elliptic cylinder for aligned and in-plane randomly oriented fibres, and Kelly–Tyson critical length. Benchmarked against published finite-element data."
+abstract: "Open-source Python toolkit for analytical micromechanics of non-circular fibres: Fourier cross-section geometry, equivalent ellipse, shape factor, Halpin–Tsai, Mori–Tanaka with the Eshelby tensor of the elliptic cylinder for aligned and in-plane randomly oriented fibres, generalised self-consistent reference for circular fibres, and Kelly–Tyson critical length. Includes a reproducible benchmark against published finite-element data."
 type: software
 authors:
   - family-names: "Dafir"
     given-names: "Muawia"
     orcid: "https://orcid.org/0009-0002-1985-8560"
 license: MIT
-version: "1.0.1"
-date-released: "2026-12-10"
+version: "1.1.0"
+date-released: "2026-12-11"
 repository-code: "https://github.com/mdafir-stack/noncircular-fibre-micromechanics"
 keywords:
   - non-circular fibres

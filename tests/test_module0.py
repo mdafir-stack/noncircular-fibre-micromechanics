@@ -3,7 +3,9 @@ Run:  pytest -q tests/        (from the repository root)"""
 import numpy as np
 import pytest
 from noncircular_fiber_micromechanics import (FiberGeometry, SHAPE_PRESETS, halpin_tsai,
-                                              zeta_transverse, rule_of_mixtures)
+                                              xi_transverse, rule_of_mixtures)
+from noncircular_fiber_micromechanics import critical_length, critical_length_circle, critical_length_ratio
+import circle_references as cr
 from mori_tanaka import eshelby_elliptic_cylinder, mori_tanaka, engineering_constants, isotropic_stiffness
 
 # Test materials (E-glass/epoxy-like; values only exercise the algebra)
@@ -48,7 +50,7 @@ def test_exact_ellipse(AR):
 def test_single_k2_harmonic_is_not_an_ellipse():
     assert FiberGeometry(coeffs={2: (0.20, 0.0)}).convex
     assert not FiberGeometry(coeffs={2: (0.21, 0.0)}).convex
-    assert not FiberGeometry(coeffs=SHAPE_PRESETS["ellipse"]).convex   # a2 = 0.30 -> peanut
+    assert not FiberGeometry(coeffs=SHAPE_PRESETS["k2_peanut"]).convex   # a2 = 0.30 -> peanut
 
 
 @pytest.mark.parametrize("deg", [0.0, 30.0, -45.0, 75.0])
@@ -130,8 +132,8 @@ def test_ht_circle_textbook():
 @pytest.mark.parametrize("AR", [1.5, 3.0, 5.0])
 def test_ht_and_mt_agree_on_stiff_direction(AR):
     g = FiberGeometry.ellipse(AR)
-    E_ht_major = halpin_tsai(EF, EM, 0.5, zeta_transverse(g, "major"))
-    E_ht_minor = halpin_tsai(EF, EM, 0.5, zeta_transverse(g, "minor"))
+    E_ht_major = halpin_tsai(EF, EM, 0.5, xi_transverse(g, "major"))
+    E_ht_minor = halpin_tsai(EF, EM, 0.5, xi_transverse(g, "minor"))
     e = engineering_constants(mori_tanaka(EF, NUF, EM, NUM, 0.5, g.a_eq, g.b_eq))
     assert E_ht_major > E_ht_minor
     assert e["E1"] > e["E2"]                         # MT: load ∥ a_eq is stiff
@@ -155,3 +157,38 @@ def test_rounded_rectangle_shape_factor_nakka(AR):
     dc = 0.25
     beta = (4*(AR + 1) - 2*(4 - np.pi)*dc)/np.sqrt(4*np.pi*(4*AR - (4 - np.pi)*dc**2))
     assert g.shape_factor == pytest.approx(beta, rel=2e-3)
+
+
+# ---------------- added in v1.1.0 ----------------
+def test_kelly_tyson_circle_and_ratio():
+    g = FiberGeometry(coeffs={}, A_target=np.pi)          # d = 2
+    assert np.isclose(critical_length(2000.0, 40.0, g), critical_length_circle(2000.0, 2.0, 40.0))
+    s = FiberGeometry.stadium(4.0, A_target=np.pi)
+    assert np.isclose(critical_length(2000.0, 40.0, s)/critical_length(2000.0, 40.0, g), 1/s.shape_factor)
+    assert np.isclose(critical_length_ratio(s), 1/s.shape_factor)
+
+
+def test_from_boundary_rejects_non_star_contour():
+    t = np.linspace(0.25*np.pi, 1.75*np.pi, 400)             # C-shape (thick open ring)
+    x = np.r_[2*np.cos(t), 1*np.cos(t[::-1])]; y = np.r_[2*np.sin(t), 1*np.sin(t[::-1])]
+    with pytest.raises(ValueError):
+        FiberGeometry.from_boundary(x - 3.0, y)
+
+
+@pytest.mark.parametrize("name", ["k2_peanut", "k2_dogbone", "kidney", "trilobal", "tetralobal", "gear_6", "gear_8"])
+def test_noncircular_presets_are_flagged_concave(name):
+    assert not FiberGeometry(coeffs=SHAPE_PRESETS[name]).convex
+
+
+@pytest.mark.parametrize("Vf", [0.1, 0.3, 0.5, 0.7])
+def test_gsc_within_hashin_bounds_and_mt_is_lower_bound(Vf):
+    lo, hi = cr.GT_bounds(73.0, 0.22, 3.0, 0.35, Vf)
+    assert lo <= cr.GT_gsc(73.0, 0.22, 3.0, 0.35, Vf) <= hi
+    mt = engineering_constants(mori_tanaka(73.0, 0.22, 3.0, 0.35, Vf, 1.0, 1.0))
+    assert np.isclose(mt["E1"], cr.transverse_estimates(73.0, 0.22, 3.0, 0.35, Vf)["HS_lower"], rtol=1e-10)
+
+
+def test_gsc_dilute_slope_equals_mori_tanaka():
+    h, Gm = 1e-6, 3.0/(2*1.35)
+    mt = engineering_constants(mori_tanaka(73.0, 0.22, 3.0, 0.35, h, 1.0, 1.0))["G12"]
+    assert np.isclose((cr.GT_gsc(73.0, 0.22, 3.0, 0.35, h) - Gm)/h, (mt - Gm)/h, rtol=1e-4)
