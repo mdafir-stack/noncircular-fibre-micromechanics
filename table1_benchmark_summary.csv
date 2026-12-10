@@ -1,0 +1,14 @@
+case,source,quantity,MT,HT
+"Circle, random RVE, Vf 0.25-0.40",Zenodo D1 (n=8993),E_T abs.,-8.3 ± 2.7 %,+17.4 ± 3.7 %
+"Circle, random RVE, Vf 0.40-0.55",Zenodo D1 (n=9104),E_T abs.,-16.0 ± 4.5 %,+16.7 ± 4.3 %
+"Circle, random RVE, Vf 0.55-0.75",Zenodo D1 (n=11903),E_T abs.,-25.6 ± 6.3 %,+9.8 ± 3.9 %
+"Circle, random RVE, Vf 0.40-0.55",Zenodo D1,G_23 abs.,-15.4 ± 4.8 %,n/a
+"Ellipse aligned, AR 1.5, load ∥ a",Nakka 2023 Fig.10,ΔE_T/E_T(circle),-1.7 pp,+13.1 pp
+"Ellipse aligned, AR 1.5, load ⊥ a",Nakka 2023 Fig.10,ΔE_T/E_T(circle),+1.7 pp,-9.7 pp
+"Ellipse aligned, AR 1.1-1.5",Nakka 2023 Fig.10,ΔG_ax/G_ax(circle),max 0.2 pp,n/a
+"Ellipse random, AR 1-4",Nakka 2023 suppl.,E_T/E_T(circle),max 11.9 pp; AR≥2.5: max 11.1 pp,n/a
+"Ellipse random, AR 1-4",Nakka 2023 suppl.,G_ax/G_ax(circle),max 13.4 pp; AR≥2.5: max 9.6 pp,n/a
+"Ellipse random, all AR",Nakka 2023 suppl.,E_T abs.,-23.9 to -14.0 %,n/a
+"Rounded rect. random, AR 1-4",Nakka 2023 suppl.,E_T/E_T(circle),max 5.4 pp; AR≥2.5: max 3.2 pp,n/a
+"Rounded rect. random, AR 1-4",Nakka 2023 suppl.,G_ax/G_ax(circle),max 9.6 pp; AR≥2.5: max 4.9 pp,n/a
+"Rounded rect. random, all AR",Nakka 2023 suppl.,E_T abs.,-26.1 to -19.6 %,n/a
